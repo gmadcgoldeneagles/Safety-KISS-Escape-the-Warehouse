@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMADC Safety Challenge Leaderboard</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#111827;
+    color:white;
+    margin:20px;
+}
+h1{
+    text-align:center;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+th, td{
+    border:1px solid #374151;
+    padding:10px;
+    text-align:center;
+}
+th{
+    background:#1f2937;
+}
+tr:nth-child(even){
+    background:#1f2937;
+}
+.rank1{
+    background:#166534 !important;
+}
+.rank2{
+    background:#854d0e !important;
+}
+.rank3{
+    background:#7f1d1d !important;
+}
+</style>
+</head>
+<body>
+
+<h1>🏆 GMADC Safety Champion Leaderboard</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Score</th>
+            <th>Time (sec)</th>
+        </tr>
+    </thead>
+    <tbody id="leaderboardBody">
+    </tbody>
+</table>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import {
+    getFirestore,
+    collection,
+    getDocs
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyA8-vf-Q011IDWVAkdVNmcJYD_52JuEtr0",
+    authDomain: "safety-escape-the-warehouse.firebaseapp.com",
+    projectId: "safety-escape-the-warehouse",
+    storageBucket: "safety-escape-the-warehouse.firebasestorage.app",
+    messagingSenderId: "659272631263",
+    appId: "1:659272631263:web:402fff3afd8b3678003a6a",
+    measurementId: "G-5EEN6V3ZPY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function loadLeaderboard(){
+
+    const snapshot = await getDocs(
+        collection(db,"leaderboard")
+    );
+
+    let players = [];
+
+    snapshot.forEach(doc => {
+        players.push(doc.data());
+    });
+
+    players.sort((a,b)=>{
+
+        if(b.score !== a.score){
+            return b.score - a.score;
+        }
+
+        return a.time - b.time;
+
+    });
+
+    let html = "";
+
+    players.forEach((player,index)=>{
+
+        let rowClass="";
+
+        if(index===0) rowClass="rank1";
+        if(index===1) rowClass="rank2";
+        if(index===2) rowClass="rank3";
+
+        html += `
+        <tr class="${rowClass}">
+            <td>${index+1}</td>
+            <td>${player.name || ""}</td>
+            <td>${player.department || ""}</td>
+            <td>${player.score || 0}</td>
+            <td>${player.time || 0}</td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("leaderboardBody").innerHTML = html;
+}
+
+loadLeaderboard();
+
+setInterval(loadLeaderboard,10000);
+
+</script>
+
+</body>
+</html>
